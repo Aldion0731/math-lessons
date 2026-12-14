@@ -1,1 +1,397 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Zipline | Geometry review</title>
+<style>
+    * {
+        box-sizing: border-box
+    }
 
+    body {
+        margin: 0;
+        background: #f3f5f1;
+        color: #162e40;
+        font: clamp(14px, 1.38vw, 26px) system-ui
+    }
+
+    main {
+        max-width: 1700px;
+        margin: auto;
+        padding: 3vh 4vw
+    }
+
+    header,
+    footer,
+    nav,
+    .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1em
+    }
+
+    header {
+        font-weight: 750;
+        font-size: .78em;
+        letter-spacing: .14em;
+        color: #34645e
+    }
+
+    button {
+        cursor: pointer;
+        color: inherit;
+        font: 600 .94em system-ui;
+        border: 1px solid #cfdad6;
+        border-radius: 10px;
+        background: white;
+        padding: .55em 1em
+    }
+
+    button:hover,
+    button.active,
+    #next {
+        background: #16374a;
+        color: white
+    }
+
+    button:disabled {
+        opacity: .35
+    }
+
+    nav {
+        gap: .4em
+    }
+
+    h1 {
+        font-size: 2.4em;
+        letter-spacing: -.05em;
+        margin: .42em 0 .1em
+    }
+
+    p {
+        margin: 0 0 1.3em;
+        color: #476072
+    }
+
+    .row {
+        align-items: stretch;
+        gap: 1vw
+    }
+
+    article {
+        flex: 1;
+        background: white;
+        border-radius: 18px;
+        padding: 1.1em;
+        min-width: 0;
+        border: 1px solid #dde5df;
+        display: flex;
+        flex-direction: column;
+        justify-content: center
+    }
+
+    h3 {
+        font-size: 1em;
+        margin: 0 0 .4em
+    }
+
+    svg {
+        width: 100%;
+        height: 45vh;
+        display: block;
+        overflow: visible
+    }
+
+    aside {
+        flex: 1;
+        display: grid;
+        gap: 1vh
+    }
+
+    aside svg {
+        height: 20vh
+    }
+
+    aside section:empty {
+        display: none
+    }
+
+    aside svg text {
+        font-size: 24px
+    }
+
+    aside article {
+        padding: .65em 1em
+    }
+
+    footer {
+        margin-top: 2vh
+    }
+
+    small {
+        color: #587078
+    }
+
+    label {
+        display: block;
+        margin: 1em 0;
+        font-weight: 600
+    }
+
+    input {
+        width: 100%;
+        accent-color: #147e73
+    }
+
+    b {
+        float: right
+    }
+
+    section {
+        text-align: center;
+        padding: .6em;
+        font-weight: 650
+    }
+
+    #stage {
+        min-height: 54vh
+    }
+
+    svg text {
+        font: bold 19px system-ui;
+        paint-order: stroke;
+        stroke: white;
+        stroke-width: 5;
+        stroke-linejoin: round
+    }
+
+    @media(max-aspect-ratio:1/1) {
+        .row {
+            flex-direction: column
+        }
+
+        svg {
+            height: 32vh
+        }
+
+        nav {
+            gap: 2px
+        }
+
+        button {
+            padding: .5em
+        }
+
+        header {
+            letter-spacing: 0
+        }
+
+        footer small {
+            display: none
+        }
+    }
+
+    #scene {
+        height: 45vh
+    }
+
+    #tools {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2em;
+        min-height: 3em;
+        flex-wrap: wrap
+    }
+
+    #tools label {
+        display: flex;
+        align-items: center;
+        gap: 1em;
+        margin: 0
+    }
+
+    #tools input {
+        width: 15vw
+    }
+
+    #scene text {
+        font-size: 20px
+    }
+
+    #tools span {
+        font-weight: 700
+    }
+
+    #scene line {
+        vector-effect: non-scaling-stroke
+    }
+
+    #scene {
+        min-height: 240px
+    }
+</style>
+<main>
+    <header>THE PYTHAGOREAN THEOREM &nbsp; / &nbsp; SPACE DIAGONALS REVIEW<nav id=nav></nav><button
+            onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()">⛶
+            Full screen</button></header>
+    <h1 id=title></h1>
+    <p id=promptText></p>
+    <div id=stage></div>
+    <footer><button id=back onclick="move(-1)">← Back</button><small>Use ← and → to step through the
+            lesson</small><button id=next onclick="move(1)"></button></footer>
+</main>
+<script>
+    const $ = id => document.getElementById(id), blue = '#236ac5', green = '#008572', gold = '#b47400', pink = '#a13793', red = '#df4826', ink = '#213b4d', gray = '#92a7ad'
+    let page = 0, step = 0, v = [24, 18, 12, 4], max = [3, 3, 4, 2, 0]
+    const fmt = n => +n.toFixed(2), line = ([x, y], [u, w], c, t = 5, d = '') => '<line x1="' + x + '" y1="' + y + '" x2="' + u + '" y2="' + w + '" stroke="' + c + '" stroke-width="' + t + '" stroke-linecap="round" stroke-dasharray="' + d + '"/>',
+        poly = (ps, c) => '<polygon points="' + ps.join(' ') + '" fill="' + c + '"/>',
+        txt = ([x, y], s, c = ink) => '<text x="' + x + '" y="' + y + '" fill="' + c + '" text-anchor="middle">' + s + '</text>',
+        mid = ([x, y], [u, w], a = 0, b = 0) => [(x + u) / 2 + a, (y + w) / 2 + b],
+        dot = ([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="6" fill="' + ink + '" stroke="white" stroke-width="2"/>',
+        card = (name, id, f = 1) => '<article style="flex:' + f + '"><h3>' + name + '</h3><svg id="' + id + '" viewBox="0 0 480 310"></svg><section id="' + id + 'cap"></section></article>'
+    function draw() {
+        let [x, y, h, k] = v, d = Math.hypot(x, y), z = h - k, l = Math.hypot(d, z), numbers = page >= 2,
+            P = (a, b, c = 0) => [23 + 6.6 * a + 5.4 * b, 195 + 2.35 * a - 3.5 * b - 7 * c],
+            A = P(0, 0), B = P(x, 0), C = P(x, y), D = P(0, 0, k), E = P(0, 0, h), F = P(x, y, k)
+        let s = poly([A, P(40, 0), P(40, 30), P(0, 30)], '#e1f1e8')
+        for (let i = 0; i <= 40; i += 5)s += line(P(i, 0), P(i, 30), '#bdd9cd', 1)
+        for (let i = 0; i <= 30; i += 5)s += line(P(0, i), P(40, i), '#bdd9cd', 1)
+        s += txt(P(20, -3), '40 m') + txt(P(41, 15), '30 m')
+        let aerial = page !== 0 || step >= 1, side = page !== 0 || step >= 2
+        if (aerial) s += poly([A, B, C], '#ffffff99') + line(A, B, blue) + line(B, C, green) + line(A, C, gold, 4, '7 6')
+        function tower(a, b, t) {
+            let r = ''
+            for (let j of [-1, 1]) r += line(P(a + j, b), P(a + j, b, t), ink, 4)
+            for (let i = 1; i < t; i += 1.5)r += line(P(a - 1, b, i), P(a + 1, b, i), gray, 2)
+            return r + line(P(a - 1.65, b, t), P(a + 1.65, b, t), ink, 8)
+        }
+        s += tower(0, 0, h) + tower(x, y, k)
+        if (side) s += poly([D, E, F], '#f9c9bc77') + line(D, F, gold) + line(D, E, pink)
+        s += line(E, F, red) + dot(E) + dot(F)
+        if ($('model')) $('model').innerHTML = s
+        function triangle(id, w, t, top) {
+            if (!$(id)) return
+            let scale = page === 4 ? 7 : 11.2, a = 240 - w * scale / 2, b = 155 + t * scale / 2,
+                p = [a, b], q = [480 - a, b], r = top ? [480 - a, 310 - b] : [a, 310 - b], corner = top ? q : p, other = top ? p : q,
+                [c1, c2, c3] = top ? [blue, green, gold] : [gold, pink, red], labels = top ? ['Across', 'Along', 'Horizontal distance'] : ['Horizontal distance', 'Drop', 'Zipline'],
+                label = i => page === 2 && step === 1 && !top && i === 2 ? '? m' : numbers ? fmt([w, t, top ? d : l][i]) + ' m' : labels[i],
+                u = top ? -1 : 1, m = Math.min(14, t * scale * .4, w * scale * .4), [cx, cy] = corner
+            $(id).innerHTML = poly([p, q, r], top ? '#eff6fc' : '#fff3ec') + line([cx + u * m, cy], [cx + u * m, cy - m], ink, 2) + line([cx + u * m, cy - m], [cx, cy - m], ink, 2) + line(p, q, c1) + line(corner, r, c2) + line(other, r, c3) + dot(p) + dot(q) + dot(r) + txt(mid(p, q, 0, 29), label(0), c1) + txt(mid(corner, r, -u * 42, 0), label(1), c2) + txt(mid(other, r, 0, page === 4 ? -35 : -24), label(2), c3)
+        }
+        triangle('air', x, y, true); triangle('side', d, z, false)
+        if (page === 2) {
+            $('aircap').innerHTML = '<span style="color:' + gold + '">√(24² + 18²) = 30 m</span>'
+            if ($('side')) $('sidecap').innerHTML = step === 1 ? 'Drop = 12 − 4 = 8 m' : '√(30² + 8²) ≈ 31.05 m'
+        }
+        if (page === 4) {
+            v.forEach((n, i) => $('n' + i).textContent = n + ' m')
+            $('modelcap').innerHTML = 'Zipline ≈ ' + fmt(l) + ' m'
+            $('modelcap').style.color = red
+        }
+    }
+    function render() {
+        cancelAnimationFrame(frame);
+        $('nav').innerHTML = max.map((_, i) => '<button class="' + (i === page ? 'active' : '') + '" onclick="go(' + i + ')">0' + (i + 1) + '</button>').join('')
+        $('back').disabled = !page && !step
+        if (page < 4) return lesson()
+        $('title').textContent = 'What changes? What stays the same?'
+        $('promptText').textContent = 'Raise both platforms by the same amount. Predict what will happen to the cable length.'
+        let model = card('3D perspective', 'model', 1.55), air = card('Aerial view', 'air'), side = card('Side view', 'side')
+        $('stage').innerHTML = '<div class=row>' + (page === 0 ? model + (step ? '<aside>' + air + (step === 2 ? side : '') + '</aside>' : '') : page < 3 ? air + (step ? side : '') : model + '<aside>' + air + side + '</aside><article>' + ['Across', 'Along', 'Start height', 'End height'].map((n, i) => '<label>' + n + '<b id=n' + i + '></b><input type=range min="' + [2, 2, 2, 1][i] + '" max="' + [38, 28, 16, 15][i] + '" value="' + v[i] + '" oninput="adjust(' + i + ',this)"></label>').join('') + '<button onclick="go(3)">Reset model</button></article>') + '</div>'
+        $('back').disabled = !page && !step
+        $('next').textContent = page === 4 ? 'Restart ↻' : step === max[page] ? 'Next slide →' : page === 0 && !step ? 'Reveal aerial view →' : page === 2 && step ? 'Reveal length →' : 'Reveal side view →'
+        draw()
+    }
+    function adjust(i, e) {let n = +e.value; v[i] = i === 2 ? Math.max(n, v[3] + 1) : i === 3 ? Math.min(n, v[2] - 1) : n; e.value = v[i]; draw()}
+    function go(i) {v = [24, 18, 12, 4]; page = i; step = 0; render()}
+    function move(n) {if (step + n < 0) {if (page) {go(page - 1); step = max[page]; render()} } else if (step + n > max[page]) go((page + 1) % 5); else {step += n; render()} }
+    onkeydown = e => {if (e.target.type === 'range') return; if (['ArrowLeft', 'ArrowRight'].includes(e.key)) move(e.key === 'ArrowLeft' ? -1 : 1)}
+    let frame, az = -.48, el = .49, height = 12
+    const titles = ['A diagonal through a box', 'Looking straight down', 'Looking from the side', 'One distance, two triangles']
+    const questions = [
+        ['Imagine travelling along the red line. In which directions do you move?', 'Trace the change in x along the top edge.', 'Where can you see the change in y?', 'Rotate the box. Can you still trace all three changes?'],
+        ['What will the cable look like from directly above?', 'From above, the cable looks flat. Change the starting height. What do you notice?', 'Which two changes can we measure on the ground?', 'The gold line shows the horizontal distance between the platforms.'],
+        ['Where should we stand to see the full length of the zipline?', 'Which part of the starting platform is level with the finish?', 'What does the gold line measure?', 'Why is the drop smaller than the height of the starting platform?', 'Which side of this triangle represents the actual cable?'],
+        ['Where will the gold line appear in the side view?', 'Follow the gold line. What stays the same as it turns?', 'Why does the hypotenuse of one triangle become a leg of the other?']]
+    const actions = [['Reveal x', 'Reveal y', 'Reveal height'], ['Look down', 'Reveal x and y', 'Show horizontal distance'], ['Turn to the side', 'Draw horizontal line', 'Reveal drop', 'Highlight triangle'], ['Move the gold line', 'Complete triangle']]
+    function animate(fn) {
+        cancelAnimationFrame(frame)
+        let start = performance.now()
+        function tick(now) {let t = Math.max(0, Math.min(1, (now - start) / 1250)); fn(t * t * (3 - 2 * t)); if (t < 1) frame = requestAnimationFrame(tick)}
+        frame = requestAnimationFrame(tick)
+    }
+    function lesson() {
+        cancelAnimationFrame(frame)
+        $('title').textContent = titles[page]; $('promptText').textContent = questions[page][step]
+        $('next').textContent = actions[page][step] || 'Next slide →'
+        $('stage').innerHTML = '<article><svg id="scene" viewBox="0 0 900 340"></svg><div id="tools"></div></article>'
+        let tools = $('tools')
+        if (page === 3) {
+            tools.innerHTML = '<span style="color:' + gold + '">Horizontal distance</span>' + (step ? '<button onclick="animate(connect)">Replay movement ↻</button>' : '')
+            if (step === 1) animate(connect); else connect(1); return
+        }
+        if (!page) {
+            tools.innerHTML = '<label>Rotate <input type=range min=-180 max=180 value="' + Math.round(az * 180 / Math.PI) + '" oninput="az=this.value*Math.PI/180;scene(0)"></label><label>Tilt <input type=range min=0 max=90 value="' + Math.round(el * 180 / Math.PI) + '" oninput="el=this.value*Math.PI/180;scene(0)"></label><button onclick="az=-.48;el=.49;lesson()">Reset view</button>'
+            scene(0); return
+        }
+        tools.innerHTML = '<label>Start height <input type=range min=6 max=16 value="' + height + '" oninput="height=+this.value;cancelAnimationFrame(frame);scene(1)"></label>' + (step ? '<button onclick="animate(scene)">Replay turn ↻</button>' : '')
+        if (step === 1) animate(scene); else scene(1)
+    }
+    function scene(t) {
+        let box = page === 0, air = page === 1, f = step ? t : 0,
+            a = box ? az : .38 + f * ((air ? 0 : -Math.atan2(18, 24)) - .38),
+            e = box ? el : .49 + f * ((air ? Math.PI / 2 : 0) - .49),
+            cos = Math.cos, sin = Math.sin, H = box ? 12 : height, K = box ? 0 : 4,
+            P = (x, y, z = 0) => {x -= 12; y -= 9; return [450 + 10 * (x * cos(a) - y * sin(a)), 170 - 10 * ((x * sin(a) + y * cos(a)) * sin(e) + (z - (box ? 6 : 8)) * (air && f === 1 ? 0 : cos(e)))]},
+            A = P(0, 0, H), B = P(24, 18, K), C = P(24, 0, H), D = P(24, 18, H), L = P(0, 0, K),
+            base = [P(0, 0), P(24, 0), P(24, 18), P(0, 18)], top = [A, C, D, P(0, 18, H)],
+            s = '', key = []
+        function edge(u, v, c, name) {s += line(u, v, c, 5); key.push([c, name])}
+        if (box) {
+            s += poly(base, '#dfeeea') + poly(top, '#e9f4fa88')
+            for (let i = 0; i < 4; i++)s += line(base[i], base[(i + 1) % 4], gray, 2) + line(top[i], top[(i + 1) % 4], gray, 2) + line(base[i], top[i], gray, 2)
+            if (step > 0) edge(A, C, blue, 'Change in x')
+            if (step > 1) edge(C, D, green, 'Change in y')
+            if (step > 2) edge(D, B, pink, 'Change in height')
+        } else {
+            let ground = [P(-3, -3), P(27, -3), P(27, 21), P(-3, 21)]
+            s += poly(ground, '#e4f2eb')
+            if (e === 0) s += line(ground[0], ground[2], gray, 2); if (e !== 0) for (let i = -3; i <= 27; i += 3)s += line(P(i, -3), P(i, 21), '#bfd7cd', 1)
+            if (e !== 0) for (let i = -3; i <= 21; i += 3)s += line(P(-3, i), P(27, i), '#bfd7cd', 1)
+            for (let [x, y, h] of [[0, 0, H], [24, 18, K]]) {
+                for (let j of [-1, 1]) s += line(P(x + j, y), P(x + j, y, h), ink, 4)
+                if (!(air && f === 1)) for (let j = 1; j < h; j++)s += line(P(x - 1, y, j), P(x + 1, y, j), gray, 2)
+                s += poly([P(x - 1.6, y - 1, h), P(x + 1.6, y - 1, h), P(x + 1.6, y + 1, h), P(x - 1.6, y + 1, h)], ink) + line(P(x - 1.6, y, h), P(x + 1.6, y, h), ink, 7)
+            }
+            if (air && step >= 2) {
+                edge(A, C, blue, 'Change in x'); edge(C, B, green, 'Change in y')
+                s += line([555, 260], [555, 245], ink, 2) + line([555, 245], [570, 245], ink, 2)
+            }
+            if (!air && step >= 2) {
+                if (step === 4) s += poly([A, L, B], '#fce3d5')
+                edge(L, B, gold, 'Horizontal distance')
+                if (step >= 3) {edge(A, L, pink, 'Drop'); s += line([300, 196], [314, 196], ink, 2) + line([314, 196], [314, 210], ink, 2)}
+            }
+        }
+        edge(A, B, air && step === 3 ? gold : red, box ? 'Space diagonal' : air && step === 3 ? 'Horizontal distance' : air && step ? 'Cable from above' : 'Zipline')
+        s += dot(A) + dot(B)
+        $('scene').innerHTML = s + key.map(([c, n], i) => txt([55, 60 + i * 62], n, c).replace('middle', 'start')).join('')
+    }
+    function connect(t) {
+        let A = [84, 262], B = [324, 82], C = [324, 262], D = [540, 262], E = [840, 262], F = [540, 182]
+        let s = txt([205, 35], 'Aerial view') + poly([A, B, C], '#edf5fc') + line(A, C, blue) + line(C, B, green) + line(A, B, gold) + txt([204, 295], 'Change in x', blue) + txt([390, 174], 'Change in y', green) + line([308, 262], [308, 246], ink, 2) + line([308, 246], [324, 246], ink, 2)
+        if (step) {
+            s += txt([690, 35], 'Side view') + line([540, 302], F, ink, 9) + line([840, 302], E, ink, 9) + line([510, 302], [870, 302], gray, 2)
+            if (step === 2) s += poly([D, E, F], '#ffe8df') + line(F, E, red) + line(F, D, pink) + txt([706, 189], 'Zipline', red) + txt([495, 225], 'Drop', pink) + line([554, 262], [554, 248], ink, 2) + line([554, 248], [540, 248], ink, 2)
+            let angle = -Math.atan2(18, 24) * (1 - t), x = 204 + 486 * t, y = 172 + 90 * t - 75 * Math.sin(t * Math.PI), u = 150 * Math.cos(angle), w = 150 * Math.sin(angle)
+            s += line([x - u, y - w], [x + u, y + w], gold, 7) + dot([x - u, y - w]) + dot([x + u, y + w])
+        }
+        $('scene').innerHTML = s + dot(A) + dot(B)
+    }
+
+    render()
+</script>
+
+</html>
